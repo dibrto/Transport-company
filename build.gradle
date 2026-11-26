@@ -9,12 +9,45 @@ repositories {
     mavenCentral()
 }
 
+// Native DLL за Windows автентикация към SQL Server (версията трябва да съвпада с mssql-jdbc)
+configurations {
+    sqlServerAuth
+}
+
 dependencies {
+    implementation 'org.hibernate.orm:hibernate-core:7.1.0.Final'
+    implementation 'com.microsoft.sqlserver:mssql-jdbc:13.6.2.jre11'
+    sqlServerAuth 'com.microsoft.sqlserver:mssql-jdbc_auth:13.6.2.x64@dll'
+    implementation 'org.apache.logging.log4j:log4j-core:2.26.1'
+
+    implementation 'org.hibernate.validator:hibernate-validator:9.1.6.Final'
+    implementation 'org.glassfish.expressly:expressly:6.0.0'
+    annotationProcessor 'org.hibernate.validator:hibernate-validator-annotation-processor:9.1.6.Final'
+
+    annotationProcessor 'org.hibernate.orm:hibernate-processor:7.1.0.Final'
+
+    compileOnly 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+
     testImplementation platform('org.junit:junit-bom:6.0.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+def nativeDir = layout.buildDirectory.dir('native')
+
+tasks.register('copySqlServerAuth', Copy) {
+    from configurations.sqlServerAuth
+    into nativeDir
+}
+
+tasks.withType(JavaExec).configureEach {
+    dependsOn 'copySqlServerAuth'
+    systemProperty 'java.library.path', nativeDir.get().asFile.absolutePath
+}
+
 test {
     useJUnitPlatform()
+    dependsOn 'copySqlServerAuth'
+    systemProperty 'java.library.path', nativeDir.get().asFile.absolutePath
 }
