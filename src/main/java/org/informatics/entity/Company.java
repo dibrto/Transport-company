@@ -14,11 +14,11 @@ import lombok.ToString;
 @NoArgsConstructor
 @ToString(callSuper = true)
 @Entity
-@Table(name = "TransportCompanies",
-        uniqueConstraints = @UniqueConstraint( name = "UQ_TransportCompanies_EIK", columnNames = {"EIK"}),
-        check = @CheckConstraint(name = "CK_TransportCompanies_EIK", constraint = "LEN(EIK) IN (9, 13)")
+@Table(name = "Companies",
+        uniqueConstraints = @UniqueConstraint( name = "UQ_Companies_EIK", columnNames = {"EIK"}),
+        check = @CheckConstraint(name = "CK_Companies_EIK", constraint = "LEN(EIK) IN (9, 13) AND EIK NOT LIKE '%[^0-9]%'")
 )
-public class TransportCompany extends BaseEntity  {
+public class Company extends BaseEntity  {
     @NotBlank
     @Size(max = 100)
     @Column(name = "Name", length = 100, nullable = false)
