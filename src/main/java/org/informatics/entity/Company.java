@@ -2,12 +2,12 @@ package org.informatics.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.informatics.validators.ValidEik;
 
 @Getter
 @Setter
@@ -25,7 +25,7 @@ public class Company extends BaseEntity  {
     private String name;
 
     @NotBlank
-    @Pattern(regexp = "\\d{9}|\\d{13}", message = "EIK must be 9 or 13 digits")
+    @ValidEik
     @Column(name = "EIK", length = 13, nullable = false)
     private String eik;
 
