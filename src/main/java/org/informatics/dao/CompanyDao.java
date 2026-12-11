@@ -5,6 +5,7 @@ import org.hibernate.Transaction;
 import org.informatics.configuration.SessionFactoryUtil;
 import org.informatics.entity.Company;
 
+import java.util.List;
 import java.util.UUID;
 
 public class CompanyDao {
@@ -16,6 +17,12 @@ public class CompanyDao {
             Transaction transaction = session.beginTransaction();
             session.persist(company);
             transaction.commit();
+        }
+    }
+
+    public static List<Company> getAll() {
+        try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
+            return session.createQuery("SELECT cmp FROM Company cmp", Company.class).getResultList();
         }
     }
 
