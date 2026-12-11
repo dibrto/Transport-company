@@ -45,6 +45,9 @@ tasks.register('copySqlServerAuth', Copy) {
 tasks.withType(JavaExec).configureEach {
     dependsOn 'copySqlServerAuth'
     systemProperty 'java.library.path', nativeDir.get().asFile.absolutePath
+    // console output in UTF-8 (default on Windows is Cp1251 → garbled Cyrillic in IntelliJ)
+    systemProperty 'stdout.encoding', 'UTF-8'
+    systemProperty 'stderr.encoding', 'UTF-8'
 }
 
 test {
