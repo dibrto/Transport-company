@@ -24,8 +24,6 @@ dependencies {
     implementation 'org.glassfish.expressly:expressly:6.0.0'
     annotationProcessor 'org.hibernate.validator:hibernate-validator-annotation-processor:9.1.6.Final'
 
-    annotationProcessor 'org.hibernate.orm:hibernate-processor:7.1.0.Final'
-
     compileOnly 'org.projectlombok:lombok:1.18.38'
     annotationProcessor 'org.projectlombok:lombok:1.18.38'
 
