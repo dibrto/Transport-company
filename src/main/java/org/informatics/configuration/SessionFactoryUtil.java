@@ -7,6 +7,9 @@ import org.hibernate.service.ServiceRegistry;
 import org.informatics.entity.Company;
 
 public class SessionFactoryUtil {
+    // static methods only: no instances, and coverage ignores a private empty constructor
+    private SessionFactoryUtil() {}
+
     private static SessionFactory sessionFactory;
 
     public static SessionFactory getSessionFactory() {
