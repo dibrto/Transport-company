@@ -23,10 +23,7 @@ public class CompanyDao {
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
 
-            Company existing = session.find(Company.class, id);
-            if (existing == null) {
-                throw new IllegalArgumentException("Company with id '" + id + "' not found");
-            }
+            Company existing = findOrThrow(session, id);
 
             existing.setName(company.getName());
             existing.setEik(company.getEik());
@@ -34,5 +31,22 @@ public class CompanyDao {
 
             transaction.commit();
         }
+    }
+
+    public static void delete(UUID id) {
+        try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
+            Transaction transaction = session.beginTransaction();
+
+            session.remove(findOrThrow(session, id));
+            transaction.commit();
+        }
+    }
+
+    private static Company findOrThrow(Session session, UUID id) {
+        Company existing = session.find(Company.class, id);
+        if (existing == null) {
+            throw new IllegalArgumentException("Company with id '" + id + "' not found");
+        }
+        return existing;
     }
 }

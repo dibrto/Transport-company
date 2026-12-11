@@ -63,4 +63,26 @@ class CompanyDaoTest extends BaseDaoTest {
 
         assertThrows(IllegalArgumentException.class, () -> CompanyDao.update(missingId, changes));
     }
+
+    @Test
+    void givenExistingCompany_whenDelete_thenRemoved() {
+        Company company = Company.builder()
+                .name("Компания ЕООД")
+                .eik("100000001")
+                .address("София, бул. Тотлебен 35")
+                .build();
+        CompanyDao.create(company);
+
+        CompanyDao.delete(company.getId());
+
+        try (Session session = sessionFactory.openSession()) {
+            assertNull(session.find(Company.class, company.getId()));
+        }
+    }
+
+    @Test
+    void givenMissingId_whenDelete_thenThrows() {
+        UUID missingId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class, () -> CompanyDao.delete(missingId));
+    }
 }
