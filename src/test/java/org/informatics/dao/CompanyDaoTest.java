@@ -4,12 +4,14 @@ import org.hibernate.Session;
 import org.informatics.entity.Company;
 import org.junit.jupiter.api.Test;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class CompanyDaoTest extends BaseDaoTest {
 
     @Test
-    void whenValid_thenCreateCompany() {
+    void givenValidCompany_whenCreate_thenSaved() {
         Company company = Company.builder()
                 .name("Компания ЕООД")
                 .eik("100000001")
@@ -24,5 +26,41 @@ class CompanyDaoTest extends BaseDaoTest {
             assertEquals("100000001", found.getEik());
             assertEquals("София, бул. Тотлебен 35", found.getAddress());
         }
+    }
+
+    @Test
+    void givenExistingCompany_whenUpdate_thenChangesSaved() {
+        Company company = Company.builder()
+                .name("Компания ЕООД")
+                .eik("100000001")
+                .address("София, бул. Тотлебен 35")
+                .build();
+        CompanyDao.create(company);
+
+        Company changes = Company.builder()
+                .name("Нова ООД")
+                .eik("200000002")
+                .address("Пловдив")
+                .build();
+        CompanyDao.update(company.getId(), changes);
+
+        try (Session session = sessionFactory.openSession()) {
+            Company found = session.find(Company.class, company.getId());
+            assertEquals("Нова ООД", found.getName());
+            assertEquals("200000002", found.getEik());
+            assertEquals("Пловдив", found.getAddress());
+        }
+    }
+
+    @Test
+    void givenMissingId_whenUpdate_thenThrows() {
+        Company changes = Company.builder()
+                .name("Нова ООД")
+                .eik("200000002")
+                .address("Пловдив")
+                .build();
+        UUID missingId = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class, () -> CompanyDao.update(missingId, changes));
     }
 }
