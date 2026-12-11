@@ -1,34 +1,12 @@
 package org.informatics.dao;
 
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.informatics.configuration.SessionFactoryUtil;
 import org.informatics.entity.Company;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class CompanyDaoTest {
-
-    private static SessionFactory sessionFactory;
-
-    @BeforeAll
-    static void setup() {
-        sessionFactory = SessionFactoryUtil.getSessionFactory();
-    }
-
-    @BeforeEach
-    void clean() {
-        sessionFactory.getSchemaManager().truncateMappedObjects();
-    }
-
-    @AfterAll
-    static void close() {
-        sessionFactory.close();
-    }
+class CompanyDaoTest extends BaseDaoTest {
 
     @Test
     void whenValid_thenCreateCompany() {
