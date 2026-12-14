@@ -71,6 +71,24 @@ public class ClientDaoTest extends BaseDaoTest {
         assertThrows(IllegalArgumentException.class, () -> ClientDao.update(missingId, changes));
     }
 
+    @Test
+    void givenExistingClient_whenDelete_thenRemoved() {
+        Company company = createCompany();
+        Client client = createClient(company);
+
+        ClientDao.delete(client.getId());
+
+        try (Session session = sessionFactory.openSession()) {
+            assertNull(session.find(Client.class, client.getId()));
+        }
+    }
+
+    @Test
+    void givenMissingId_whenDelete_thenThrows() {
+        UUID missingId = UUID.randomUUID();
+        assertThrows(IllegalArgumentException.class, () -> ClientDao.delete(missingId));
+    }
+
     private static Client createClient(Company company) {
         Client client = Client.builder()
                 .company(company)

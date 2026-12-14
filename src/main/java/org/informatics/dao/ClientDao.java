@@ -33,6 +33,15 @@ public class ClientDao {
         }
     }
 
+    public static void delete(UUID id) {
+        try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
+            Transaction transaction = session.beginTransaction();
+
+            session.remove(findOrThrow(session, id));
+            transaction.commit();
+        }
+    }
+
     private static Client findOrThrow(Session session, UUID id) {
         Client existing = session.find(Client.class, id);
         if (existing == null) {
