@@ -5,8 +5,9 @@ import org.informatics.entity.Client;
 import org.informatics.entity.Company;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ClientDaoTest extends BaseDaoTest {
     @Test
@@ -34,7 +35,54 @@ public class ClientDaoTest extends BaseDaoTest {
         }
     }
 
-    // every client needs a saved company (FK)
+    @Test
+    void givenExistingClient_whenUpdate_thenChangesSaved() {
+        Company company = createCompany();
+        Client client = createClient(company);
+
+        Client changes = Client.builder()
+                .name("Нов клиент ЕООД")
+                .eik("200000002")
+                .address("Пловдив")
+                .phone("0899999999")
+                .build();
+        ClientDao.update(client.getId(), changes);
+
+        try (Session session = sessionFactory.openSession()) {
+            Client found = session.find(Client.class, client.getId());
+            assertEquals("Нов клиент ЕООД", found.getName());
+            assertEquals("200000002", found.getEik());
+            assertEquals("Пловдив", found.getAddress());
+            assertEquals("0899999999", found.getPhone());
+            assertEquals(company.getId(), found.getCompany().getId());   // company is not changed
+        }
+    }
+
+    @Test
+    void givenMissingId_whenUpdate_thenThrows() {
+        Client changes = Client.builder()
+                .name("Нов клиент ЕООД")
+                .eik("200000002")
+                .address("Пловдив")
+                .phone("0899999999")
+                .build();
+        UUID missingId = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class, () -> ClientDao.update(missingId, changes));
+    }
+
+    private static Client createClient(Company company) {
+        Client client = Client.builder()
+                .company(company)
+                .name("Клиент ООД")
+                .eik("900000009")
+                .address("София")
+                .phone("0888888888")
+                .build();
+        ClientDao.create(client);
+        return client;
+    }
+
     private static Company createCompany() {
         Company company = Company.builder()
                 .name("Компания ЕООД")
